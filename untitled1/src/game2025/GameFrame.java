@@ -286,8 +286,13 @@ public class GameFrame extends JFrame implements KeyListener {
 			return;                        // 比如回血道具，不是持续 buff
 		}
 
-		// 同类 buff 不叠加：先把旧的摘掉，否则越套越深
+		// 同类 buff 不叠加：先把旧的摘掉，否则越套越深。
+		// 顺序很重要：deco 是用「摘除之前」的 player 构造的，摘完之后
+		// player 可能已经指向别的对象了，所以这里必须把 deco 的内层重挂一次。
+		// 否则旧的那一层会被新装饰器包进去，而它的 BuffSlot 已经被删掉，
+		// 于是这一层再也不会过期（加速会变成永久叠加）。
 		removeBuffOfType(deco.getClass());
+		deco.setInner(player);
 
 		player = deco;
 		buffs.add(new BuffSlot(deco, BUFF_FRAMES));
